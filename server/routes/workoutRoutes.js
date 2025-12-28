@@ -9,20 +9,60 @@ import {
   updateExercise,
   deleteExercise
 } from "../controllers/workoutController.js";
+
 import { protect } from "../middleware/authMiddleware.js";
+
+// ⭐ import validators
+import {
+  createWorkoutValidation,
+  updateWorkoutValidation,
+  addExerciseValidation
+} from "../middleware/validators/workoutValidators.js";
+
+import { validate } from "../middleware/validators/validate.js";
 
 const router = express.Router();
 
-// Workout CRUD
-router.post("/", protect, createWorkout);
+// Create workout
+router.post(
+  "/",
+  protect,
+  createWorkoutValidation,
+  validate,
+  createWorkout
+);
+
+// Get all workouts
 router.get("/", protect, getWorkouts);
+
+// Get one workout
 router.get("/:id", protect, getWorkoutById);
-router.put("/:id", protect, updateWorkout);
+
+// Update workout
+router.put(
+  "/:id",
+  protect,
+  updateWorkoutValidation,
+  validate,
+  updateWorkout
+);
+
+// Delete workout
 router.delete("/:id", protect, deleteWorkout);
 
-// Exercise CRUD
-router.post("/:id/exercises", protect, addExercise);
+// Add exercise
+router.post(
+  "/:id/exercises",
+  protect,
+  addExerciseValidation,
+  validate,
+  addExercise
+);
+
+// Update exercise
 router.put("/:id/exercises/:exerciseId", protect, updateExercise);
+
+// Delete exercise
 router.delete("/:id/exercises/:exerciseId", protect, deleteExercise);
 
 export default router;

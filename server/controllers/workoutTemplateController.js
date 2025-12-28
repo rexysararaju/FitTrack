@@ -1,71 +1,37 @@
-import WorkoutTemplate from "../models/WorkoutTemplate.js";
+import asyncHandler from "express-async-handler";
+import * as workoutTemplateService from "../services/workoutTemplateService.js";
 
-// ➕ Create a template (User or Global)
-export const createTemplate = async (req, res) => {
-  try {
-    const { name, exercises } = req.body;
+// ➕ Create workout template
+export const createTemplate = asyncHandler(async (req, res) => {
+  const template = await workoutTemplateService.createTemplate(
+    req.user?.id || null,
+    req.body
+  );
 
-    if (!name) {
-      return res.status(400).json({ message: "Template name is required" });
-    }
+  res.status(201).json(template);
+});
 
-    const template = await WorkoutTemplate.create({
-      name,
-      exercises: exercises || [],
-      user: req.user?.id || null
-    });
+// 📚 Get all templates (global + user)
+export const getTemplates = asyncHandler(async (req, res) => {
+  const templates = await workoutTemplateService.getTemplates(req.user.id);
+  res.json(templates);
+});
 
-    res.status(201).json(template);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+// 📄 Get template by ID
+export const getTemplateById = asyncHandler(async (req, res) => {
+  const template = await workoutTemplateService.getTemplateById(
+    req.params.id
+  );
 
-// 📚 Get all templates (global + user templates)
-export const getTemplates = async (req, res) => {
-  try {
-    const templates = await WorkoutTemplate.find({
-      $or: [
-        { user: null },            // global templates
-        { user: req.user.id }      // user templates
-      ]
-    }).sort({ createdAt: -1 });
+  res.json(template);
+});
 
-    res.json(templates);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+// ❌ Delete template (owner only)
+export const deleteTemplate = asyncHandler(async (req, res) => {
+  const result = await workoutTemplateService.deleteTemplate(
+    req.user.id,
+    req.params.id
+  );
 
-// 📄 Get a template by ID
-export const getTemplateById = async (req, res) => {
-  try {
-    const template = await WorkoutTemplate.findById(req.params.id);
-
-    if (!template) {
-      return res.status(404).json({ message: "Template not found" });
-    }
-
-    res.json(template);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// ❌ Delete template
-export const deleteTemplate = async (req, res) => {
-  try {
-    const template = await WorkoutTemplate.findOneAndDelete({
-      _id: req.params.id,
-      user: req.user.id // users can delete only their templates
-    });
-
-    if (!template) {
-      return res.status(404).json({ message: "Template not found" });
-    }
-
-    res.json({ message: "Template deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+  res.json(result);
+});

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import API from '../api/api';
-import '../styles/Dashboard.css';
 import { useNavigate } from "react-router-dom";
 
 function Users() {
@@ -21,7 +20,7 @@ function Users() {
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const token = localStorage.getItem("token");
+                const token = localStorage.getItem("accessToken");
                 const res = await API.get("/users", {
                     headers: { Authorization: `Bearer ${token}` }
                 });

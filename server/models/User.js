@@ -24,6 +24,17 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+
+    profilePic: {
+      type: String,
+      default: "",
+    },
+
+
+    // ⭐ NEW: Refresh token storage 
+    refreshToken: {         // refresh token is what we use to get new JWTs when they expire
+      type: String,
+    },
   },
   { timestamps: true }
 );

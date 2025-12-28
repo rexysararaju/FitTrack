@@ -1,182 +1,102 @@
-import Workout from "../models/Workout.js";
+import asyncHandler from "express-async-handler";
+import * as workoutService from "../services/workoutService.js";
 
-// ➕ Create a new workout
-export const createWorkout = async (req, res) => {
-  try {
-    const { name, description, date, exercises } = req.body;
+/**
+ * Create workout
+ */
+export const createWorkout = asyncHandler(async (req, res) => {
+  const workout = await workoutService.createWorkout(
+    req.user.id,
+    req.body
+  );
 
-    if (!name) {
-      return res.status(400).json({ message: "Workout name is required" });
-    }
+  res.status(201).json(workout);
+});
 
-    // ⭐ Fix timezone — store date EXACTLY as selected
-    const localDate = date ? new Date(date + "T00:00:00") : new Date();
+/**
+ * Get all workouts
+ */
+export const getWorkouts = asyncHandler(async (req, res) => {
+  const workouts = await workoutService.getWorkouts(req.user.id);
+  res.json(workouts);
+});
 
-    const workout = await Workout.create({
-      user: req.user.id,
-      name,
-      description,
-      date: localDate,
-      exercises: exercises || [],
-      duration: 0,
-      steps: 0
-    });
+/**
+ * Get single workout
+ */
+export const getWorkoutById = asyncHandler(async (req, res) => {
+  const workout = await workoutService.getWorkoutById(
+    req.user.id,
+    req.params.id
+  );
 
-    res.status(201).json(workout);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+  res.json(workout);
+});
 
-// 📚 Get all workouts (newest first)
-export const getWorkouts = async (req, res) => {
-  try {
-    const workouts = await Workout.find({ user: req.user.id })
-      .sort({ date: -1, createdAt: -1 });
+/**
+ * Update workout
+ */
+export const updateWorkout = asyncHandler(async (req, res) => {
+  const workout = await workoutService.updateWorkout(
+    req.user.id,
+    req.params.id,
+    req.body
+  );
 
-    res.json(workouts);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+  res.json(workout);
+});
 
-// 📄 Get a single workout
-export const getWorkoutById = async (req, res) => {
-  try {
-    const workout = await Workout.findOne({
-      _id: req.params.id,
-      user: req.user.id
-    });
+/**
+ * Delete workout
+ */
+export const deleteWorkout = asyncHandler(async (req, res) => {
+  const result = await workoutService.deleteWorkout(
+    req.user.id,
+    req.params.id
+  );
 
-    if (!workout) {
-      return res.status(404).json({ message: "Workout not found" });
-    }
+  res.json(result);
+});
 
-    res.json(workout);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+/**
+ * Add exercise to workout
+ */
+export const addExercise = asyncHandler(async (req, res) => {
+  const workout = await workoutService.addExercise(
+    req.user.id,
+    req.params.id,
+    req.body
+  );
 
-// ✏️ Update workout details (name, description, date)
-export const updateWorkout = async (req, res) => {
-  try {
-    let updateData = { ...req.body };
+  res.json(workout);
+});
 
-    // ⭐ Fix timezone when updating date
-    if (req.body.date) {
-      updateData.date = new Date(req.body.date + "T00:00:00");
-    }
+/**
+ * Update exercise
+ */
+export const updateExercise = asyncHandler(async (req, res) => {
+  const workout = await workoutService.updateExercise(
+    req.user.id,
+    req.params.id,
+    req.params.exerciseId,
+    req.body
+  );
 
-    const workout = await Workout.findOneAndUpdate(
-      { _id: req.params.id, user: req.user.id },
-      updateData,
-      { new: true }
-    );
+  res.json(workout);
+});
 
-    if (!workout) {
-      return res.status(404).json({ message: "Workout not found" });
-    }
+/**
+ * Delete exercise
+ */
+export const deleteExercise = asyncHandler(async (req, res) => {
+  const workout = await workoutService.deleteExercise(
+    req.user.id,
+    req.params.id,
+    req.params.exerciseId
+  );
 
-    res.json(workout);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// ❌ Delete workout
-export const deleteWorkout = async (req, res) => {
-  try {
-    const workout = await Workout.findOneAndDelete({
-      _id: req.params.id,
-      user: req.user.id
-    });
-
-    if (!workout) {
-      return res.status(404).json({ message: "Workout not found" });
-    }
-
-    res.json({ message: "Workout deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// ➕ Add exercise inside workout
-export const addExercise = async (req, res) => {
-  try {
-    const workout = await Workout.findOne({
-      _id: req.params.id,
-      user: req.user.id
-    });
-
-    if (!workout) return res.status(404).json({ message: "Workout not found" });
-
-    workout.exercises.push(req.body);
-
-    await workout.save();
-
-    res.json(workout);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// ✏️ Update a specific exercise inside workout
-export const updateExercise = async (req, res) => {
-  try {
-    const workout = await Workout.findOne({
-      _id: req.params.id,
-      user: req.user.id
-    });
-
-    if (!workout) return res.status(404).json({ message: "Workout not found" });
-
-    const exercise = workout.exercises.id(req.params.exerciseId);
-    if (!exercise) return res.status(404).json({ message: "Exercise not found" });
-
-    // Update the exercise
-    Object.assign(exercise, req.body);
-
-    // ⭐ Recalculate workout totals
-    let totalDuration = 0;
-    let totalSteps = 0;
-
-    workout.exercises.forEach(ex => {
-      if (ex.duration) totalDuration += Number(ex.duration);
-      if (ex.steps) totalSteps += Number(ex.steps);
-    });
-
-    workout.duration = totalDuration;
-    workout.steps = totalSteps;
-
-    await workout.save();
-
-    res.json(workout);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// ❌ Delete an exercise inside workout
-export const deleteExercise = async (req, res) => {
-  try {
-    const workout = await Workout.findOne({
-      _id: req.params.id,
-      user: req.user.id
-    });
-
-    if (!workout) return res.status(404).json({ message: "Workout not found" });
-
-    const exercise = workout.exercises.id(req.params.exerciseId);
-    if (!exercise) return res.status(404).json({ message: "Exercise not found" });
-
-    exercise.remove();
-
-    await workout.save();
-
-    res.json({ message: "Exercise deleted", workout });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+  res.json({
+    message: "Exercise deleted",
+    workout,
+  });
+});

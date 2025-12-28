@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar";
-import "../styles/Dashboard.css"; 
+
 
 import {
   LineChart,
@@ -21,7 +21,7 @@ function ProgressPage() {
 
   const fetchWorkouts = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("accessToken");
       const res = await API.get("/workouts", {
         headers: { Authorization: `Bearer ${token}` },
       });

@@ -1,78 +1,64 @@
-/* ================================
-   GLOBAL BASE STYLES (SAFE)
-   ================================ */
-body {
-  background: #f3f4f6;  /* soft gray */
-  color: #1f2937;
-  font-family: system-ui, sans-serif;
+/* Global base styles – keep minimal */
+
+@import "tailwindcss";
+
+html, body {
   margin: 0;
+  padding: 0;
+}
+/* ===== React Calendar Custom Styles ===== */
+
+.react-calendar {
+  border: none;
+  background: transparent;
 }
 
+/* Navigation (month + arrows) */
+.react-calendar__navigation button {
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 6px;
+}
 
-/* Links */
-a {
+.react-calendar__navigation button:hover {
+  background-color: #e5fbea;
+}
+
+/* Weekday labels */
+.react-calendar__month-view__weekdays {
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* Day tiles */
+.react-calendar__tile {
+  border-radius: 12px;
+  height: 44px;
   font-weight: 500;
-  color: #646cff;
-  text-decoration: none;
 }
 
-a:hover {
-  color: #535bf2;
+/* Hover effect */
+.react-calendar__tile:hover {
+  background: #ecfdf5;
 }
 
-/* Headings */
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Today */
+.react-calendar__tile--now {
+  border: 2px solid #22c55e;
+  background: transparent;
+  font-weight: 600;
 }
 
-/* Buttons */
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s ease;
+/* Selected day */
+.react-calendar__tile--active {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
 }
 
-button:hover {
-  border-color: #646cff;
-}
-
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-/* ================================
-   LIGHT MODE SUPPORT
-   ================================ */
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
-
-  button {
-    background-color: #f9f9f9;
-  }
-}
-
-/* ================================
-   OPTIONAL: Center helper class
-   (Use ONLY on pages that need it)
-   ================================ */
-.page-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
+/* Weekend color */
+.react-calendar__month-view__days__day--weekend {
+  color: #f87171;
 }
